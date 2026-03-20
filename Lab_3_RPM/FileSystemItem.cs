@@ -1,28 +1,31 @@
-namespace FileManagerLab;
+using System;
 
-public abstract class FileSystemItem
+namespace Lab_5
 {
-    public string Name { get; set; }
-
-    protected FileSystemItem(string name)
+    public abstract class FileSystemItem
     {
-        Name = name;
-    }
+        public string Name { get; set; }
 
-    public abstract long GetSize();
+        public FileSystemItem(string name)
+        {
+            Name = name;
+        }
 
-    public virtual void Add(FileSystemItem item)
-    {
-        throw new NotSupportedException("Cannot add items to this type");
-    }
+        public abstract long GetSize();
 
-    public virtual void Remove(FileSystemItem item)
-    {
-        throw new NotSupportedException("Cannot remove items from this type");
-    }
+        public virtual void Add(FileSystemItem item)
+        {
+            throw new InvalidOperationException();
+        }
 
-    public virtual FileSystemItem? GetChild(int index)
-    {
-        throw new NotSupportedException("This item has no children");
+        public virtual void Remove(FileSystemItem item)
+        {
+            throw new InvalidOperationException();
+        }
+
+        public virtual FileSystemItem GetChild(int index)
+        {
+            throw new InvalidOperationException();
+        }
     }
 }

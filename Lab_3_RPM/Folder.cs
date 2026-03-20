@@ -1,37 +1,43 @@
-namespace FileManagerLab;
+using System.Collections.Generic;
 
-public class Folder : FileSystemItem
+namespace Lab_5
 {
-    public List<FileSystemItem> Children { get; } = new();
-
-    public Folder(string name) : base(name)
+    public class Folder : FileSystemItem
     {
-    }
+        private List<FileSystemItem> items = new List<FileSystemItem>();
 
-    public override void Add(FileSystemItem item)
-    {
-        Children.Add(item);
-    }
+        public Folder(string name) : base(name) { }
 
-    public override void Remove(FileSystemItem item)
-    {
-        Children.Remove(item);
-    }
+        public override long GetSize()
+        {
+            long total = 0;
 
-    public override FileSystemItem? GetChild(int index)
-    {
-        if (index < 0 || index >= Children.Count)
-            return null;
+            foreach (var item in items)
+            {
+                total += item.GetSize();
+            }
 
-        return Children[index];
-    }
+            return total;
+        }
 
-    public override long GetSize()
-    {
-        long sum = 0;
-        foreach (var child in Children)
-            sum += child.GetSize();
+        public override void Add(FileSystemItem item)
+        {
+            items.Add(item);
+        }
 
-        return sum;
+        public override void Remove(FileSystemItem item)
+        {
+            items.Remove(item);
+        }
+
+        public override FileSystemItem GetChild(int index)
+        {
+            return items[index];
+        }
+
+        public List<FileSystemItem> GetItems()
+        {
+            return items;
+        }
     }
 }

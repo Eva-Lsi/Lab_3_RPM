@@ -1,9 +1,12 @@
-namespace FileManagerLab;
+using System.Collections.Generic;
 
-public interface IFileSystem
+namespace Lab_5
 {
-    List<string> ListItems(string path);
-    byte[] ReadFile(string path);
-    void WriteFile(string path, byte[] data);
-    void DeleteItem(string path);
+    public interface IFileSystem
+    {
+        List<string> ListItems(string path);
+        byte[] ReadFile(string path);
+        void WriteFile(string path, byte[] data);
+        void DeleteItem(string path);
+    }
 }

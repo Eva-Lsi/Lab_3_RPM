@@ -1,46 +1,31 @@
-namespace FileManagerLab;
+using System;
 
-public static class Program
+namespace Lab_5
 {
-    public static void Main()
+    class Program
     {
-        var root = new Folder("root");
-        var documents = new Folder("Documents");
-        var pictures = new Folder("Pictures");
+        static void Main()
+        {
+            Folder root = new Folder("root");
 
-        var resume = new FileItem("resume.docx", 1024);
-        var photo = new FileItem("photo.jpg", 2048);
-        var work = new Folder("Work");
-        var report = new FileItem("report.pdf", 4096);
+            FileItem file1 = new FileItem("file1.txt", 100);
+            FileItem file2 = new FileItem("file2.txt", 200);
 
-        work.Add(report);
-        documents.Add(resume);
-        documents.Add(work);
-        pictures.Add(photo);
+            Folder folder1 = new Folder("docs");
+            folder1.Add(new FileItem("doc1.txt", 300));
 
-        root.Add(documents);
-        root.Add(pictures);
+            root.Add(file1);
+            root.Add(file2);
+            root.Add(folder1);
 
-        Console.WriteLine($"Total size: {root.GetSize()} bytes");
+            Console.WriteLine("Размер корневой папки: " + root.GetSize());
 
-        var sourceFs = new FileSystemAdapter(root);
-        var data = sourceFs.ReadFile("/Documents/resume.docx");
-        Console.WriteLine($"Initial resume size: {data.Length} bytes");
+            IFileSystem localFS = new FileSystemAdapter(root);
+            IFileSystem cloudFS = new FileSystemAdapter(new Folder("cloud"));
 
-        sourceFs.WriteFile("/Documents/resume.docx", new byte[3000]);
-        Console.WriteLine($"Updated resume size: {sourceFs.ReadFile("/Documents/resume.docx").Length} bytes");
-
-        var backupRoot = new Folder("backup_root");
-        var targetFs = new FileSystemAdapter(backupRoot);
-
-        var facade = new SyncFacade(sourceFs, targetFs);
-        facade.SyncFolder("/", "/");
-
-        Console.WriteLine("Backup root:");
-        foreach (var name in targetFs.ListItems("/"))
-            Console.WriteLine($"- {name}");
-
-        facade.Backup("/Documents", "/DocsBackup");
-        Console.WriteLine("Backup completed.");
+            SyncFacade facade = new SyncFacade(localFS, cloudFS);
+            facade.SyncFolder("/", "/");
+            facade.Backup("/", "/backup");
+        }
     }
 }

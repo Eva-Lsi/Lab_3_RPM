@@ -1,20 +1,17 @@
-namespace FileManagerLab;
-
-public class FileItem : FileSystemItem
+namespace Lab_5
 {
-    private byte[] _data;
-
-    public FileItem(string name, long size = 0) : base(name)
+    public class FileItem : FileSystemItem
     {
-        _data = new byte[(int)size];
+        private long size;
+
+        public FileItem(string name, long size) : base(name)
+        {
+            this.size = size;
+        }
+
+        public override long GetSize()
+        {
+            return size;
+        }
     }
-
-    public byte[] Read() => _data;
-
-    public void Write(byte[] data)
-    {
-        _data = data;
-    }
-
-    public override long GetSize() => _data.Length;
 }

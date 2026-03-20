@@ -1,141 +1,65 @@
-namespace FileManagerLab;
+using System;
+using System.Collections.Generic;
+using System.Text;
 
-public class FileSystemAdapter : IFileSystem
+namespace Lab_5
 {
-    private readonly Folder _root;
-
-    public FileSystemAdapter(Folder root)
+    public class FileSystemAdapter : IFileSystem
     {
-        _root = root;
-    }
+        private Folder root;
 
-    public List<string> ListItems(string path)
-    {
-        var item = ResolvePath(path);
-
-        if (item is Folder folder)
-            return folder.Children.Select(x => x.Name).ToList();
-
-        if (item is FileItem file)
-            return new List<string> { file.Name };
-
-        throw new ArgumentException("Path not found");
-    }
-
-    public byte[] ReadFile(string path)
-    {
-        var item = ResolvePath(path);
-        if (item is FileItem file)
-            return file.Read();
-
-        throw new InvalidOperationException("Cannot read folder");
-    }
-
-    public void WriteFile(string path, byte[] data)
-    {
-        var item = ResolvePath(path);
-
-        if (item is FileItem file)
+        public FileSystemAdapter(Folder root)
         {
-            file.Write(data);
-            return;
+            this.root = root;
         }
 
-        var clean = path.Trim('/');
-        var parts = clean.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length == 0)
-            throw new InvalidOperationException("Cannot write to root");
-
-        var fileName = parts.Last();
-        var parentPath = string.Join('/', parts.Take(parts.Length - 1));
-        var parentItem = string.IsNullOrEmpty(parentPath) ? _root : ResolvePath('/' + parentPath);
-
-        if (parentItem is Folder parentFolder)
+        public List<string> ListItems(string path)
         {
-            var created = new FileItem(fileName);
-            created.Write(data);
-            parentFolder.Add(created);
-            return;
+            List<string> result = new List<string>();
+
+            foreach (var item in root.GetItems())
+            {
+                result.Add(item.Name);
+            }
+
+            return result;
         }
 
-        throw new InvalidOperationException("Cannot write to folder or missing file");
-    }
-
-    public void DeleteItem(string path)
-    {
-        var clean = path.Trim('/');
-        var parts = clean.Split('/', StringSplitOptions.RemoveEmptyEntries);
-
-        if (parts.Length == 0)
-            throw new ArgumentException("Cannot delete root");
-
-        var itemName = parts.Last();
-        var parentPath = string.Join('/', parts.Take(parts.Length - 1));
-
-        var parentItem = string.IsNullOrEmpty(parentPath)
-            ? _root
-            : ResolvePath('/' + parentPath);
-
-        if (parentItem is not Folder folder)
-            throw new InvalidOperationException("Parent is not folder");
-
-        var toRemove = folder.Children.FirstOrDefault(x => x.Name == itemName);
-        if (toRemove == null)
-            throw new ArgumentException("Item not found");
-
-        folder.Remove(toRemove);
-    }
-
-    public void CreateFolder(string path)
-    {
-        var clean = path.Trim('/');
-        if (string.IsNullOrEmpty(clean))
-            return;
-
-        var parts = clean.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        Folder current = _root;
-
-        foreach (var part in parts)
+        public byte[] ReadFile(string path)
         {
-            var next = current.Children.FirstOrDefault(x => x.Name == part);
-            if (next == null)
+            foreach (var item in root.GetItems())
             {
-                var created = new Folder(part);
-                current.Add(created);
-                current = created;
+                if (item.Name == path && item is FileItem)
+                {
+                    return Encoding.UTF8.GetBytes("file data");
+                }
             }
-            else if (next is Folder folder)
+
+            throw new Exception("Файл не найден");
+        }
+
+        public void WriteFile(string path, byte[] data)
+        {
+            Console.WriteLine("Запись в файл: " + path);
+        }
+
+        public void DeleteItem(string path)
+        {
+            FileSystemItem found = null;
+
+            foreach (var item in root.GetItems())
             {
-                current = folder;
+                if (item.Name == path)
+                {
+                    found = item;
+                    break;
+                }
             }
-            else
+
+            if (found != null)
             {
-                throw new InvalidOperationException("File exists where folder expected");
+                root.Remove(found);
             }
         }
-    }
-
-    private FileSystemItem? ResolvePath(string path)
-    {
-        if (string.IsNullOrEmpty(path) || path == "/")
-            return _root;
-
-        var clean = path.Trim('/');
-        var parts = clean.Split('/', StringSplitOptions.RemoveEmptyEntries);
-
-        FileSystemItem current = _root;
-        foreach (var part in parts)
-        {
-            if (current is not Folder folder)
-                return null;
-
-            var next = folder.Children.FirstOrDefault(x => x.Name == part);
-            if (next == null)
-                return null;
-
-            current = next;
-        }
-
-        return current;
     }
 }
